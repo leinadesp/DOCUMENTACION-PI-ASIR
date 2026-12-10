@@ -3,6 +3,9 @@
 **Dirigido a:** quien use el entorno en el día a día, sin necesidad de saber cómo se instaló. Para la instalación, ver [deployment.md](deployment.md).
 
 ## 1. Acceder a Trilium
+**En el servidor (recomendado):** abrir https://trilium.trixieando.es en el navegador e introducir la contraseña de Trilium. No hace falta ningún programa más.
+
+**En el portátil (instancia local):**
 1. Abrir **Docker Desktop** y esperar a que aparezca **Engine running**.
 2. Abrir http://localhost:8080 en el navegador e introducir la contraseña de Trilium.
 
@@ -51,6 +54,17 @@ Estos comandos se ejecutan en PowerShell, desde `C:\stacks\trilium`:
 
 Para restaurar, parar el servicio, sustituir la carpeta `trilium-data` por la copia y arrancar de nuevo.
 
+### En el servidor (sauron)
+Estos comandos se ejecutan en sauron, desde `/stacks/trilium`:
+
+| Acción | Comando |
+|---|---|
+| Ver el estado del contenedor | `docker compose ps` |
+| Ver los registros | `docker compose logs --tail 20 trilium` |
+| Reiniciar | `docker restart trilium` |
+| Copia de seguridad | `bash backup-trilium.sh` (deja un `.tar.gz` en `/stacks/trilium/backups`) |
+| Restaurar | `bash restore-trilium.sh /stacks/trilium/backups/<archivo>.tar.gz` |
+
 ## 5. Problemas frecuentes
 
 | Síntoma | Causa probable | Solución |
@@ -61,3 +75,4 @@ Para restaurar, parar el servicio, sustituir la carpeta `trilium-data` por la co
 | Los diagramas de una nota de Trilium aparecen como texto | La nota está en modo solo código | Activar la vista previa (icono del ojo) |
 | El push de Obsidian falla | Falta iniciar sesión en GitHub o no hay conexión | Comprobar la conexión y las credenciales de GitHub, y repetir *Git: Push* |
 | Los cambios de Obsidian no aparecen en GitHub | Se hizo el commit pero no el push | Ejecutar *Git: Push* |
+| `https://trilium.trixieando.es` no carga | El contenedor está parado o NPM no lo alcanza | En sauron, `docker compose ps` y `docker compose up -d` en `/stacks/trilium`; comprobar que el contenedor está en la red `proxy` |

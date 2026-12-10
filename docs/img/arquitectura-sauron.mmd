@@ -1,0 +1,16 @@
+flowchart LR
+    USR["Navegador<br/>https://trilium.trixieando.es"]
+    DNS["DNS Nominalia<br/>registro A trilium<br/>91.142.222.20"]
+    subgraph VPS["sauron (VPS Axarnet, Debian 13)"]
+        NPM["Nginx Proxy Manager<br/>HTTPS + Let's Encrypt<br/>puertos 80 y 443"]
+        subgraph NET["red Docker proxy"]
+            TRI["Contenedor trilium<br/>puerto interno 8080<br/>sin puertos publicados"]
+            OTR["Otros stacks<br/>portainer, cripta, ukuma..."]
+        end
+        VOL[("/stacks/trilium/trilium-data")]
+    end
+    USR -->|"1. resuelve"| DNS
+    USR -->|"2. HTTPS 443"| NPM
+    NPM -->|"3. HTTP trilium:8080"| TRI
+    TRI --- VOL
+    NPM --> OTR

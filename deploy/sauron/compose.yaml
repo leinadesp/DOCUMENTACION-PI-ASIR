@@ -1,0 +1,16 @@
+# /stacks/trilium/compose.yaml
+services:
+  trilium:
+    image: triliumnext/trilium:latest
+    container_name: trilium
+    restart: unless-stopped
+    environment:
+      TRILIUM_DATA_DIR: /home/node/trilium-data
+    volumes:
+      - ./trilium-data:/home/node/trilium-data
+    networks:
+      - proxy        # sin "ports:", solo se entra por NPM
+
+networks:
+  proxy:
+    external: true

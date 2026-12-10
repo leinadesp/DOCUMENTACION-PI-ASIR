@@ -116,6 +116,73 @@ En Obsidian:
 | http://localhost:8080 | Interfaz de Trilium |
 | Crear una nota en `docs/`, **Ctrl + P** → *Git: Commit all changes* → *Git: Push* | La nota aparece en GitHub dentro de `/docs` |
 
+## 7. Desplegar Trilium en un servidor online (sauron)
+Requisitos: un servidor con Docker y Compose, Nginx Proxy Manager (NPM) con una red Docker externa llamada `proxy`, y un dominio con acceso a su DNS. Los archivos están en `deploy/sauron/`.
+
+### 7.1 Registro DNS
+Crear un registro A para el subdominio (en el DNS del dominio, por ejemplo Nominalia):
+
+| Campo | Valor |
+|---|---|
+| Tipo | A |
+| Nombre | `trilium` |
+| Valor | IP pública del servidor |
+| TTL | 1 hora |
+
+Comprobar que resuelve: `nslookup trilium.trixieando.es`.
+
+### 7.2 Llevar los datos existentes (opcional)
+Si ya hay una bitácora en el portátil, empaquetar `trilium-data` con el contenedor parado y enviarla al servidor:
+
+```powershell
+cd C:\stacks\trilium
+docker compose stop
+tar -czf $env:USERPROFILE\trilium-data.tar.gz -C C:\stacks\trilium trilium-data
+scp $env:USERPROFILE\trilium-data.tar.gz root@IP_DEL_SERVIDOR:~
+```
+
+En el servidor, antes de desplegar:
+
+```bash
+mkdir -p /stacks/trilium
+tar -xzf ~/trilium-data.tar.gz -C /stacks/trilium
+ls /stacks/trilium/trilium-data/
+```
+
+Si se empieza sin datos, se omite este paso.
+
+### 7.3 Desplegar el stack
+Copiar `compose.yaml` y los scripts a una carpeta del servidor y ejecutar:
+
+```bash
+bash deploy-trilium.sh
+docker compose -f /stacks/trilium/compose.yaml ps
+```
+
+El contenedor debe aparecer como `healthy`, sin puertos publicados. El `compose.yaml` no tiene `ports:`: solo se entra por NPM.
+
+### 7.4 Proxy Host en NPM
+En NPM, *Hosts → Proxy Hosts → Add Proxy Host*:
+
+| Campo | Valor |
+|---|---|
+| Domain Names | `trilium.trixieando.es` |
+| Scheme | `http` |
+| Forward Hostname / IP | `trilium` |
+| Forward Port | `8080` |
+| Cache Assets | Desactivado |
+| Block Common Exploits | Activado |
+| Websockets Support | Activado |
+
+En la pestaña *SSL*: *Request a new Certificate* (Let's Encrypt), *Force SSL* y *HTTP/2 Support* activados, *HSTS* desactivado.
+
+### 7.5 Verificar
+- `https://trilium.trixieando.es` muestra el inicio de sesión de Trilium con candado.
+- `docker restart trilium` y volver a abrir la página: los datos siguen ahí.
+- `bash backup-trilium.sh` crea un `.tar.gz` en `/stacks/trilium/backups`.
+
+Si se empieza con una instancia vacía, crear el usuario de Trilium justo al activar el proxy: el asistente de alta lo ve quien llegue primero.
+
 ## Resolución de problemas
 
 | Síntoma | Causa | Solución |
@@ -123,3 +190,6 @@ En Obsidian:
 | `wsl --version` dice que WSL no está instalado, y `docker` no se reconoce | Falta WSL y Docker Desktop | `wsl --install`, reiniciar e instalar Docker Desktop |
 | Las líneas del `docker-compose.yml` salen desordenadas al pegar en la consola | PowerShell no gestiona bien el pegado multilínea | Crear el archivo con `notepad docker-compose.yml` |
 | `localhost:8080` no responde tras reiniciar el equipo | Docker Desktop no está iniciado | Iniciar Docker Desktop y esperar a *Engine running*; si el contenedor no aparece en `docker ps`, ejecutar `docker compose up -d` en `C:\stacks\trilium` |
+| `docker compose stop` dice "failed to connect to the docker API" en el portátil | Docker Desktop está cerrado | Iniciar Docker Desktop. Si el motor está parado, el contenedor no está en ejecución y los datos son consistentes |
+| NPM muestra "Certbot failed: Some challenges have failed" | Let's Encrypt no pudo validar el dominio porque el registro DNS aún no estaba guardado o propagado | Comprobar `nslookup`, esperar unos minutos y pedir el certificado desde *Edit* del host, pestaña *SSL* |
+| NPM dice "trilium.trixieando.es is already in use" | El host ya se creó en un intento anterior (queda como *HTTP Only*) | No volver a pulsar *Add*: editar el host existente y solicitar el certificado en su pestaña *SSL* |
