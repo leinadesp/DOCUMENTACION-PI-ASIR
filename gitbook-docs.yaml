@@ -5,6 +5,7 @@ site:
     - type: space
       key: docs
       title: Documentación
+      default: true
       path: docs
       content:
         directory: ./docs
