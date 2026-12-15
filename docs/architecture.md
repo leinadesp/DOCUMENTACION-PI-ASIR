@@ -90,10 +90,12 @@ Se registran como ADR en la bitácora de Trilium. Resumen:
 | ADR-001 | Desplegar Trilium (Docker) y Obsidian (vault sincronizado con Git) | Cumplen la práctica y se ponen en marcha con rapidez. BookStack y Wiki.js necesitan base de datos aparte, y Confluence es SaaS de pago |
 | ADR-002 | Cada servicio Docker en `stacks/<servicio>` | Facilita copias de seguridad, migración y revisión |
 | ADR-003 | Trilium en sauron, detrás de NPM, sin puertos publicados | El enunciado exige un servidor online; HTTPS con Let's Encrypt y mismo esquema que el resto de servicios |
+| ADR-004 | Publicar `docs/` con GitBook mediante Git Sync desde GitHub | El enunciado pide un GitBook a partir del repositorio; la fuente de verdad sigue siendo Git y el sitio se actualiza con cada push |
+| ADR-005 | Autenticación en dos pasos (TOTP) en Trilium | Está publicado en Internet y solo lo protegía una contraseña. TOTP viene incluido en Trilium y no requiere servicios externos |
 
 ## Consideraciones de seguridad
 - En el portátil, Trilium sirve su interfaz por **HTTP sin cifrar** en el puerto 8080. Al ser un entorno local no supone problema.
-- En sauron, el acceso es solo por **HTTPS** a través de NPM (certificado de Let's Encrypt) y el contenedor no publica puertos. La contraseña de Trilium es la única barrera, por lo que debe ser robusta.
+- En sauron, el acceso es solo por **HTTPS** a través de NPM (certificado de Let's Encrypt) y el contenedor no publica puertos. El inicio de sesión exige la contraseña de Trilium y un código de **autenticación en dos pasos (TOTP)** de una aplicación del móvil (ADR-005). Los códigos de recuperación se guardan fuera del móvil.
 - La contraseña de Trilium la establece el usuario en el asistente inicial y no se guarda en este repositorio.
 
 ## Limitaciones

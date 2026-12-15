@@ -183,6 +183,38 @@ En la pestaña *SSL*: *Request a new Certificate* (Let's Encrypt), *Force SSL* y
 
 Si se empieza con una instancia vacía, crear el usuario de Trilium justo al activar el proxy: el asistente de alta lo ve quien llegue primero.
 
+### 7.6 Activar la autenticación en dos pasos (TOTP)
+Requiere Trilium 0.107.0 o superior y una aplicación de autenticación en el móvil (Google Authenticator, Microsoft Authenticator, Aegis u otra compatible con TOTP).
+
+1. Abrir **Opciones → Contraseña y autenticación**. Comprobar que *Iniciar sesión con* está en *Contraseña local*.
+2. En **Autenticación en dos factores**, pulsar **Configurar**.
+3. Escanear el código QR con la aplicación (o escribir el código manual) y escribir el código de 6 dígitos que muestra. Hasta confirmarlo, el TOTP no queda activo.
+4. Guardar los **8 códigos de recuperación** fuera del móvil (gestor de contraseñas). Cada uno vale una vez y no vuelven a mostrarse. Marcar la casilla y pulsar **Finalizar configuración**.
+5. Refrescar la página: el inicio de sesión pide ahora la contraseña y la **contraseña de un solo uso**.
+
+No publicar el QR, el código manual ni los códigos de recuperación (tampoco en capturas).
+
+## 8. Publicar la documentación con GitBook
+
+La carpeta `docs/` se publica como sitio web con **GitBook** mediante *Git Sync*: cada `git push` a `main` actualiza el sitio.
+
+### 8.1 Archivos necesarios en el repositorio
+- `gitbook-docs.yaml` (raíz): describe la estructura del sitio. Define un único espacio, marcado con `default: true`, cuyo contenido está en `./docs`.
+- `docs/SUMMARY.md`: índice de páginas (menú lateral del sitio).
+- `.gitbook.yaml` (raíz): configuración por espacio (`root: ./docs/`), que se conserva por compatibilidad.
+
+### 8.2 Conectar GitBook con GitHub
+1. Crear una cuenta en `gitbook.com` e indicar que los documentos están en un repositorio Markdown de Git.
+2. En el sitio, abrir **Git Sync** → **Set up** y elegir **GitHub**.
+3. Instalar la aplicación de GitBook en GitHub con **Only select repositories** y elegir `DOCUMENTACION-PI-ASIR`.
+4. En la configuración, elegir el repositorio y la rama `main`, con dirección **GitHub → GitBook**. Dejar *Project directory* en `./`.
+5. Comprobar que aparece "gitbook-docs.yaml exists on this branch" y pulsar **Sync** → **Import and replace**. El contenido que se sobrescribe es el de GitBook, que está vacío.
+6. Esperar a "Git Sync complete" y comprobar la vista previa: cuatro páginas, tablas, bloques de código y diagramas Mermaid.
+7. Pulsar **Publish** para obtener la URL pública.
+
+### 8.3 Actualizar el sitio
+Editar en Obsidian, **Git: Commit all changes** y **Git: Push**. GitBook sincroniza solo. Si se edita desde GitBook, hacer **Git: Pull** en Obsidian antes de seguir.
+
 ## Resolución de problemas
 
 | Síntoma | Causa | Solución |
@@ -193,3 +225,7 @@ Si se empieza con una instancia vacía, crear el usuario de Trilium justo al act
 | `docker compose stop` dice "failed to connect to the docker API" en el portátil | Docker Desktop está cerrado | Iniciar Docker Desktop. Si el motor está parado, el contenedor no está en ejecución y los datos son consistentes |
 | NPM muestra "Certbot failed: Some challenges have failed" | Let's Encrypt no pudo validar el dominio porque el registro DNS aún no estaba guardado o propagado | Comprobar `nslookup`, esperar unos minutos y pedir el certificado desde *Edit* del host, pestaña *SSL* |
 | NPM dice "trilium.trixieando.es is already in use" | El host ya se creó en un intento anterior (queda como *HTTP Only*) | No volver a pulsar *Add*: editar el host existente y solicitar el certificado en su pestaña *SSL* |
+| Al instalar la aplicación de GitBook en GitHub aparece una página de error y, al recargar, "Failed to exchange GitHub OAuth code" | El código de autorización es de un solo uso y falló la primera vez | No recargar esa página: volver a GitBook, **Git Sync** → **Set up** y repetir la instalación desde el principio |
+| Git Sync: "gitbook-docs.yaml does not exist on this branch" y **Sync** desactivado | El sitio necesita el archivo de estructura en la raíz del repositorio | Subir `gitbook-docs.yaml` a la raíz, en `main`, y pulsar recargar junto a *Project directory*. No usar *Swap direction* |
+| Sync failed: "root site spaces must include exactly one site space with default: true" | Faltaba marcar el espacio principal | Añadir `default: true` al espacio en `gitbook-docs.yaml` y volver a sincronizar |
+| No tengo el móvil con la aplicación de autenticación | Falta el segundo factor al iniciar sesión | Escribir la contraseña y un código de recuperación en el campo de la contraseña de un solo uso. Cada código vale una vez; después, regenerar los códigos en **Opciones → Contraseña y autenticación** |

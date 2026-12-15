@@ -3,7 +3,7 @@
 **Dirigido a:** quien use el entorno en el día a día, sin necesidad de saber cómo se instaló. Para la instalación, ver [deployment.md](deployment.md).
 
 ## 1. Acceder a Trilium
-**En el servidor (recomendado):** abrir https://trilium.trixieando.es en el navegador e introducir la contraseña de Trilium. No hace falta ningún programa más.
+**En el servidor (recomendado):** abrir https://trilium.trixieando.es en el navegador e introducir la contraseña de Trilium y el código de un solo uso que muestra la aplicación de autenticación del móvil. Si no tienes el móvil, usa un código de recuperación en ese mismo campo (cada uno vale una vez). No hace falta ningún programa más.
 
 **En el portátil (instancia local):**
 1. Abrir **Docker Desktop** y esperar a que aparezca **Engine running**.
@@ -64,6 +64,9 @@ Estos comandos se ejecutan en sauron, desde `/stacks/trilium`:
 | Reiniciar | `docker restart trilium` |
 | Copia de seguridad | `bash backup-trilium.sh` (deja un `.tar.gz` en `/stacks/trilium/backups`) |
 | Restaurar | `bash restore-trilium.sh /stacks/trilium/backups/<archivo>.tar.gz` |
+
+### Publicación en GitBook
+Los cambios en `docs/` llegan al sitio de GitBook con cada `git push` a `main`, sin pasos adicionales. Para ver el estado, abrir **Git Sync** en GitBook (debe poner *Synced*). Si se añade una página nueva, incluirla en `docs/SUMMARY.md` para que aparezca en el menú.
 
 ## 5. Problemas frecuentes
 
