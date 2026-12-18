@@ -8,7 +8,7 @@
 
 | Herramienta | Con MCP | Sin MCP | Estado |
 |---|---|---|---|
-| Trilium | `triliumnext-mcp` por la API ETAPI | Script con ETAPI (curl o PowerShell), exportar a Markdown, copiar y pegar | MCP probado el 17/12/2026 (lectura y escritura). Scripts sin probar |
+| Trilium | `triliumnext-mcp` por la API ETAPI | Comandos con la API ETAPI desde PowerShell o curl; exportar a Markdown; copiar y pegar | MCP probado el 17/12/2026 (lectura y escritura). ETAPI desde PowerShell probada el 18/12/2026 (información de la aplicación y búsqueda) |
 | Obsidian | Servidor `filesystem` sobre la carpeta de la bóveda, o `mcp-obsidian` con el plugin Local REST API | La bóveda es una carpeta Markdown sincronizada con GitHub: la IA lee el repositorio o se adjuntan archivos | `filesystem` probado el 18/12/2026 (lectura y escritura). El resto, sin probar |
 
 El MCP integrado de Trilium (versión 0.103.0 o superior) solo es accesible desde localhost, por lo que no sirve para la instancia de sauron, que está detrás de Nginx Proxy Manager (ADR-006).
@@ -18,7 +18,7 @@ El MCP integrado de Trilium (versión 0.103.0 o superior) solo es accesible desd
 - Acceso a `https://trilium.trixieando.es`.
 - Una copia de seguridad reciente de Trilium: en sauron, `bash backup-trilium.sh` (si da "Permission denied", `chmod +x backup-trilium.sh`).
 
-## Configuración
+## Configuración con MCP
 
 ### 1. Crear el token de ETAPI en Trilium
 **Opciones → ETAPI → Crear nuevo token ETAPI**, con el nombre `claude-mcp`. Trilium guarda solo el hash y muestra el token una única vez. No publicarlo en el repositorio ni en capturas.
@@ -52,27 +52,50 @@ El MCP integrado de Trilium (versión 0.103.0 o superior) solo es accesible desd
 ### 3. Reiniciar y comprobar
 Cerrar Claude Desktop del todo y abrirlo de nuevo. En **Servidores MCP locales** deben aparecer `trilium` y `obsidian` en ejecución.
 
-## Uso
+## Uso con MCP
 Ejemplos de peticiones en un chat de Claude Desktop:
 - "Usa el conector de Trilium para buscar la nota ADR-005 y resumirla".
 - "Crea en Trilium, dentro de Actas de reuniones, una nota con el acta de hoy" (hay que dar el contenido; requiere `READ;WRITE`).
 - "Usa el conector obsidian para listar los archivos de la bóveda y leer el README".
 - "Crea en la bóveda una nota `docs/prueba-mcp.md`". Después se revisa en Obsidian y se sube con *Git: Commit all changes* y *Git: Push*.
 
+## Sin MCP: la API ETAPI desde PowerShell
+Es la misma API que usa el conector, llamada directamente. Se necesita un token de ETAPI (por ejemplo, `script-etapi`).
+
+1. Guardar el token en una variable de entorno sin que se vea en pantalla:
+   ```powershell
+   $s = Read-Host "Token" -AsSecureString
+   $env:TRILIUM_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
+   ```
+2. Comprobar la conexión:
+   ```powershell
+   Invoke-RestMethod -Uri "https://trilium.trixieando.es/etapi/app-info" -Headers @{Authorization=$env:TRILIUM_TOKEN}
+   ```
+   Devuelve la versión de Trilium (0.108.0 en la prueba) y datos de la base de datos.
+3. Buscar notas:
+   ```powershell
+   Invoke-RestMethod -Uri "https://trilium.trixieando.es/etapi/notes?search=ADR-006" -Headers @{Authorization=$env:TRILIUM_TOKEN}
+   ```
+4. Crear una nota (con `POST /etapi/create-note` y un cuerpo JSON con `parentNoteId`, `title`, `type` y `content`): hay plantillas en `SCRIPTS/08_union_con_y_sin_MCP`. Esta operación no se ha probado.
+
+Para Obsidian sin MCP basta con el flujo normal: editar la bóveda, hacer commit y push, y dar el repositorio de GitHub a la IA.
+
 ## Pruebas realizadas
 
 | Fecha | Prueba | Resultado |
 |---|---|---|
-| 17/12/2026 | Trilium, lectura: resumen del ADR-005 | Correcto |
-| 17/12/2026 | Trilium, escritura: nota "Acta 17-12-2026 (creada vía MCP)" | Correcta, visible en la web de sauron |
-| 18/12/2026 | Obsidian, lectura: listado de la bóveda y lectura del README | Correcto |
-| 18/12/2026 | Obsidian, escritura: nota `docs/prueba-mcp.md` | Creada, visible en Obsidian y en GitHub tras commit y push |
-| 18/12/2026 | Claude actualiza esta documentación y crea notas en la bitácora con los conectores | Ver el registro de errores del Word para la limitación encontrada |
+| 17/12/2026 | Trilium con MCP, lectura: resumen del ADR-005 | Correcto |
+| 17/12/2026 | Trilium con MCP, escritura: nota "Acta 17-12-2026 (creada vía MCP)" | Correcta, visible en la web de sauron |
+| 18/12/2026 | Obsidian con MCP, lectura: listado de la bóveda y lectura del README | Correcto |
+| 18/12/2026 | Obsidian con MCP, escritura: nota `docs/prueba-mcp.md` | Creada, visible en Obsidian y en GitHub tras commit y push |
+| 18/12/2026 | Claude actualiza esta documentación con el servidor `filesystem` y añade el ADR-006 y errores a la bitácora con el conector de Trilium | Correcto, con una limitación del servidor `filesystem` (ver más abajo) |
+| 18/12/2026 | Trilium sin MCP: `app-info` y búsqueda de `ADR-006` con ETAPI desde PowerShell | Correcto |
 
 ## Seguridad
 - El token de ETAPI da acceso completo según sus permisos. No pasa por el segundo factor (TOTP), así que debe protegerse como una contraseña.
 - Usar el mínimo de permisos y hacer copia antes de escribir.
-- Revocar el token al terminar (Opciones → ETAPI → papelera) y dejar `PERMISSIONS` en `READ`.
+- Dejar `PERMISSIONS` en `READ` cuando no se escriba, y sustituir o revocar el token (Opciones → ETAPI → papelera) si se ha expuesto o ya no se usa.
+- Guardar el token sin mostrarlo (por ejemplo, con `Read-Host -AsSecureString`) y no incluirlo en capturas.
 - El contenido de las notas que lee la IA pasa a formar parte de la conversación.
 - El servidor `filesystem` solo accede a la carpeta indicada, pero dentro de ella ve también `.git` y `.obsidian`.
 
