@@ -2,7 +2,9 @@
   "mcpServers": {
     "trilium": {
       "command": "npx",
-      "args": ["triliumnext-mcp"],
+      "args": [
+        "triliumnext-mcp"
+      ],
       "env": {
         "TRILIUM_API_URL": "https://trilium.trixieando.es/etapi",
         "TRILIUM_API_TOKEN": "PEGA_AQUI_TU_TOKEN",
@@ -11,7 +13,25 @@
     },
     "obsidian": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\PI\\DOCUMENTACION-PI-ASIR"]
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\PI\\DOCUMENTACION-PI-ASIR"
+      ]
+    },
+    "obsidian-localrest": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://127.0.0.1:27124/mcp/",
+        "--header",
+        "Authorization:${OBSIDIAN_AUTH}"
+      ],
+      "env": {
+        "OBSIDIAN_AUTH": "Bearer PEGA_AQUI_LA_CLAVE_DEL_PLUGIN",
+        "NODE_TLS_REJECT_UNAUTHORIZED": "0"
+      }
     }
   }
 }
