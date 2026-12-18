@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "trilium": {
+      "command": "npx",
+      "args": ["triliumnext-mcp"],
+      "env": {
+        "TRILIUM_API_URL": "https://trilium.trixieando.es/etapi",
+        "TRILIUM_API_TOKEN": "PEGA_AQUI_TU_TOKEN",
+        "PERMISSIONS": "READ"
+      }
+    },
+    "obsidian": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\PI\\DOCUMENTACION-PI-ASIR"]
+    }
+  }
+}
